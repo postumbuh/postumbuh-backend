@@ -1,0 +1,23 @@
+const express = require('express');
+const cors = require('cors');
+const errorHandler = require('./middleware/error');
+const { authenticate } = require('./middleware/auth');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get('/', (req, res) => res.json({ status: 'ok', service: 'Posyandu API' }));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/balita', authenticate, require('./routes/balita'));
+app.use('/api/jadwal', authenticate, require('./routes/jadwal'));
+app.use('/api/pemeriksaan-anak', authenticate, require('./routes/pemeriksaanAnak'));
+app.use('/api/pemeriksaan-ibu', authenticate, require('./routes/pemeriksaanIbu'));
+app.use('/api/imunisasi', authenticate, require('./routes/imunisasi'));
+app.use('/api/rekap', authenticate, require('./routes/rekap'));
+app.use('/api/ibu', authenticate, require('./routes/ibu'));
+
+app.use((req, res) => res.status(404).json({ status: 'error', message: 'Endpoint tidak ditemukan' }));
+app.use(errorHandler);
+
+module.exports = app;
