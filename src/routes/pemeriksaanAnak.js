@@ -2,28 +2,20 @@ const router = require('express').Router();
 const pool = require('../db');
 const { HttpError, wrap, wajib, toId } = require('../utils/helpers');
 const { authorize } = require('../middleware/auth');
-const { cekNilaiWajar, tentukanStatusGizi } = require('../utils/gizi');
+const { cekNilaiWajar, cekNilaiWajar, CARA_UKUR } = require('../utils/gizi');
 
 router.use(authorize('admin', 'petugas'));
 
-// Validasi nilai wajar + hitung status gizi otomatis
-async function proses({ id_anak, id_jadwal, berat_badan, tinggi_badan, lingkar_kepala }) {
-  const a = await pool.query('SELECT jenis_kelamin, tanggal_lahir FROM anak WHERE id_anak = $1', [id_anak]);
+async function proses({ id_anak, id_jadwal, berat_badan, tinggi_badan, lingkar_kepala, lila }) {
+  const a = await pool.query('SELECT tanggal_lahir FROM anak WHERE id_anak = $1', [id_anak]);
   if (!a.rowCount) throw new HttpError(404, 'Balita tidak ditemukan');
   const j = await pool.query('SELECT tanggal FROM jadwal_posyandu WHERE id_jadwal = $1', [id_jadwal]);
   if (!j.rowCount) throw new HttpError(404, 'Jadwal tidak ditemukan');
-
-  const galat = cekNilaiWajar({ berat_badan, tinggi_badan, lingkar_kepala });
+  const galat = cekNilaiWajar({ berat_badan, tinggi_badan, lingkar_kepala, lila });
   if (galat.length) throw new HttpError(400, galat.join('; '));
-
-  const hasil = tentukanStatusGizi({
-    jenis_kelamin: a.rows[0].jenis_kelamin,
-    tanggal_lahir: a.rows[0].tanggal_lahir,
-    tanggal_acuan: j.rows[0].tanggal,
-    berat_badan,
-  });
-  if (hasil.usia_bulan > 60) throw new HttpError(400, 'Anak berusia di atas 60 bulan, bukan sasaran balita');
-  return hasil;
+  const usia_bulan = usiaBulan(a.rows[0].tanggal_lahir, j.rows[0].tanggal);
+  if (usia_bulan >= 60) throw new HttpError(400, 'Anak berusia 60 bulan atau lebih, bukan sasaran balita');
+  return { usia_bulan };
 }
 
 // POST /api/pemeriksaan-anak  (mencatat kehadiran sekaligus penimbangan)
@@ -33,12 +25,17 @@ router.post('/', wrap(async (req, res) => {
     id_anak: toId(req.body.id_anak, 'id_anak'), id_jadwal: toId(req.body.id_jadwal, 'id_jadwal'),
     berat_badan: Number(req.body.berat_badan), tinggi_badan: Number(req.body.tinggi_badan),
     lingkar_kepala: req.body.lingkar_kepala != null ? Number(req.body.lingkar_kepala) : null,
+    lila: req.body.lila != null ? Number(req.body.lila) : null,
   };
-  const { usia_bulan, status_gizi } = await proses(b);
+  const { usia_bulan } = await proses(b);
+  const caraUkur = req.body.cara_ukur ?? (usia_bulan >= 24 ? 'timbangan berdiri' : 'timbangan duduk');
+  if (!CARA_UKUR.includes(caraUkur)) throw new HttpError(400, 'cara_ukur tidak valid');
+
   const r = await pool.query(
-    `INSERT INTO pemeriksaan_anak (id_anak, id_jadwal, id_petugas, berat_badan, tinggi_badan, lingkar_kepala, status_gizi, catatan)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-    [b.id_anak, b.id_jadwal, req.user.id_petugas, b.berat_badan, b.tinggi_badan, b.lingkar_kepala, status_gizi, req.body.catatan ?? null]);
+    `INSERT INTO pemeriksaan_anak (id_anak, id_jadwal, id_petugas, berat_badan, tinggi_badan,
+                                  lingkar_kepala, lila, cara_ukur, catatan)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+    [b.id_anak, b.id_jadwal, req.user.id_petugas, b.berat_badan, b.tinggi_badan, b.lingkar_kepala, b.lila, caraUkur, req.body.catatan ?? null]);
   res.status(201).json({ status: 'success', usia_bulan, data: r.rows[0] });
 }));
 
@@ -54,7 +51,6 @@ router.get('/', wrap(async (req, res) => {
   res.json({ status: 'success', data: r.rows });
 }));
 
-// PUT /api/pemeriksaan-anak/:id  (status gizi dihitung ulang)
 router.put('/:id', wrap(async (req, res) => {
   const id = toId(req.params.id);
   const lama = await pool.query('SELECT * FROM pemeriksaan_anak WHERE id_periksa = $1', [id]);
@@ -65,12 +61,15 @@ router.put('/:id', wrap(async (req, res) => {
     berat_badan: Number(req.body.berat_badan ?? o.berat_badan),
     tinggi_badan: Number(req.body.tinggi_badan ?? o.tinggi_badan),
     lingkar_kepala: req.body.lingkar_kepala != null ? Number(req.body.lingkar_kepala) : o.lingkar_kepala != null ? Number(o.lingkar_kepala) : null,
+    lila: req.body.lila != null ? Number(req.body.lila) : o.lila != null ? Number(o.lila) : null
   };
-  const { usia_bulan, status_gizi } = await proses(b);
+  const { usia_bulan } = await proses(b);
+  const caraUkur = req.body.cara_ukur ?? o.cara_ukur;
+  if (caraUkur && !CARA_UKUR.includes(caraUkur)) throw new HttpError(400, 'cara_ukur tidak valid');
   const r = await pool.query(
-    `UPDATE pemeriksaan_anak SET berat_badan=$1, tinggi_badan=$2, lingkar_kepala=$3, status_gizi=$4, catatan=COALESCE($5, catatan)
-     WHERE id_periksa=$6 RETURNING *`,
-    [b.berat_badan, b.tinggi_badan, b.lingkar_kepala, status_gizi, req.body.catatan ?? null, id]);
+    `UPDATE pemeriksaan_anak SET berat_badan=$1, tinggi_badan=$2, lingkar_kepala=$3, lila=$4, cara_ukur=$5, catatan=COALESCE($6, catatan)
+     WHERE id_periksa=$7 RETURNING *`,
+    [b.berat_badan, b.tinggi_badan, b.lingkar_kepala, b.lila, caraUkur, req.body.catatan ?? null, id]);
   res.json({ status: 'success', usia_bulan, data: r.rows[0] });
 }));
 
