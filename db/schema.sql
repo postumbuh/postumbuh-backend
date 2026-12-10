@@ -309,6 +309,12 @@ BEGIN
    ORDER BY j.tanggal DESC
    LIMIT 1;
 
+  NEW.status_gizi := CASE
+    WHEN NEW.z_bbu IS NULL THEN NEW.status_gizi
+    WHEN NEW.z_bbu < -3 THEN 'buruk'
+    WHEN NEW.z_bbu < -2 THEN 'kurang'
+    WHEN NEW.z_bbu >  1 THEN 'lebih'
+    ELSE 'baik' END;
   NEW.naik_bb := CASE WHEN v_prev_bb IS NULL THEN NULL ELSE NEW.berat_badan > v_prev_bb END;
   RETURN NEW;
 END $$;
