@@ -13,13 +13,19 @@ router.get('/jadwal/:id', wrap(async (req, res) => {
   const tgl = j.rows[0].tanggal;
 
   const sasaran = await pool.query(
-    `SELECT COUNT(*)::int AS n FROM anak
-     WHERE tanggal_lahir <= $1::date AND tanggal_lahir > $1::date - INTERVAL '60 months'`, [tgl]);
+    `SELECT COUNT(*)::int AS n FROM anak a JOIN ibu i USING (id_ibu)
+    WHERE i.id_posyandu = $2
+      AND a.tanggal_lahir <= $1::date AND a.tanggal_lahir > $1::date - INTERVAL '60 months'`,
+    [tgl, j.rows[0].id_posyandu]);
+  const stunting = await pool.query(
+  'SELECT COUNT(*)::int AS n FROM pemeriksaan_anak WHERE id_jadwal = $1 AND z_tbu < -2', [id]);
+  const layanan = await pool.query(
+  `SELECT l.kode, COUNT(*)::int AS jumlah FROM riwayat_layanan rl
+   JOIN layanan l USING (id_layanan) WHERE rl.id_jadwal = $1 GROUP BY l.kode`, [id]);
   const hadir = await pool.query('SELECT COUNT(*)::int AS n FROM pemeriksaan_anak WHERE id_jadwal = $1', [id]);
   const gizi = await pool.query(
     `SELECT status_gizi, COUNT(*)::int AS jumlah FROM pemeriksaan_anak
      WHERE id_jadwal = $1 GROUP BY status_gizi`, [id]);
-  const ibu = await pool.query('SELECT COUNT(*)::int AS n FROM pemeriksaan_ibu WHERE id_jadwal = $1', [id]);
   const imun = await pool.query('SELECT COUNT(*)::int AS n FROM riwayat_imunisasi WHERE id_jadwal = $1', [id]);
 
   const s = sasaran.rows[0].n, h = hadir.rows[0].n;
@@ -33,8 +39,9 @@ router.get('/jadwal/:id', wrap(async (req, res) => {
       balita_sasaran: s, balita_hadir: h, balita_tidak_hadir: Math.max(s - h, 0),
       persentase_kehadiran: s ? Math.round((h / s) * 1000) / 10 : 0,
       distribusi_status_gizi: distribusi,
-      ibu_diperiksa: ibu.rows[0].n,
+      stunting: stunting.rows[0].n,
       imunisasi_diberikan: imun.rows[0].n,
+      layanan_diberikan: layanan.rows,
     },
   });
 }));
@@ -50,6 +57,17 @@ router.get('/tahunan', wrap(async (req, res) => {
        (SELECT COUNT(*) FROM pemeriksaan_ibu pib WHERE pib.id_jadwal = j.id_jadwal)::int AS ibu_diperiksa,
        (SELECT COUNT(*) FROM riwayat_imunisasi ri WHERE ri.id_jadwal = j.id_jadwal)::int AS imunisasi_diberikan
      FROM jadwal_posyandu j WHERE EXTRACT(YEAR FROM j.tanggal) = $1 ORDER BY j.tanggal`, [tahun]);
+  res.json({ status: 'success', tahun, data: r.rows });
+}));
+
+// endpoint skdn
+router.get('/skdn', wrap(async (req, res) => {
+  const tahun = Number(req.query.tahun) || new Date().getFullYear();
+  const params = [tahun];
+  let w = '';
+  if (req.query.id_posyandu) { params.push(toId(req.query.id_posyandu, 'id_posyandu')); w = ' AND id_posyandu = $2'; }
+  const r = await pool.query(
+    `SELECT * FROM v_skdn_bulanan WHERE EXTRACT(YEAR FROM bulan) = $1${w} ORDER BY bulan`, params);
   res.json({ status: 'success', tahun, data: r.rows });
 }));
 
