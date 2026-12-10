@@ -3,6 +3,14 @@ const pool = require('../db');
 const { wrap, wajib, toId } = require('../utils/helpers');
 const { authorize } = require('../middleware/auth');
 
+// validasi dosis
+const idImun = toId(id_imunisasi, 'id_imunisasi');
+const dosis = toId(dosis_ke, 'dosis_ke');
+const im = await pool.query('SELECT jumlah_dosis FROM imunisasi WHERE id_imunisasi = $1', [idImun]);
+if (!im.rowCount) throw new HttpError(404, 'Jenis imunisasi tidak ditemukan');
+if (im.rows[0].jumlah_dosis && dosis > im.rows[0].jumlah_dosis)
+  throw new HttpError(400, `dosis_ke melebihi jumlah dosis (${im.rows[0].jumlah_dosis})`);
+
 // GET /api/imunisasi  -> daftar jenis imunisasi
 router.get('/', wrap(async (req, res) => {
   const r = await pool.query('SELECT * FROM imunisasi ORDER BY id_imunisasi');
