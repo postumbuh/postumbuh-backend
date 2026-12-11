@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Posyandu API",
+    "name": "postumbuh API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Jalankan berurutan dari folder 01. Token dan ID tersimpan otomatis."
   },
