@@ -6,7 +6,7 @@ const pool = require('../db');
 
 (async () => {
   try {
-    for (const f of ['schema.sql', 'seed.sql']) {
+    for (const f of ['schema.sql', 'standar_who.sql', 'seed.sql']) {
       const sql = fs.readFileSync(path.join(__dirname, '../../db', f), 'utf8');
       await pool.query(sql);
       console.log(`OK: ${f}`);
