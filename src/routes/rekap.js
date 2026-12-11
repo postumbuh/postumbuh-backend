@@ -54,7 +54,8 @@ router.get('/tahunan', wrap(async (req, res) => {
        (SELECT COUNT(*) FROM pemeriksaan_anak pa WHERE pa.id_jadwal = j.id_jadwal)::int AS balita_hadir,
        (SELECT COUNT(*) FROM pemeriksaan_anak pa WHERE pa.id_jadwal = j.id_jadwal
           AND pa.status_gizi IN ('kurang','buruk'))::int AS gizi_bermasalah,
-       (SELECT COUNT(*) FROM pemeriksaan_ibu pib WHERE pib.id_jadwal = j.id_jadwal)::int AS ibu_diperiksa,
+       (SELECT COUNT(*) FROM pemeriksaan_anak pa WHERE pa.id_jadwal = j.id_jadwal AND pa.z_tbu < -2)::int AS indikasi_stunting,
+       (SELECT COUNT(*) FROM riwayat_layanan rl WHERE rl.id_jadwal = j.id_jadwal)::int AS layanan_diberikan,
        (SELECT COUNT(*) FROM riwayat_imunisasi ri WHERE ri.id_jadwal = j.id_jadwal)::int AS imunisasi_diberikan
      FROM jadwal_posyandu j WHERE EXTRACT(YEAR FROM j.tanggal) = $1 ORDER BY j.tanggal`, [tahun]);
   res.json({ status: 'success', tahun, data: r.rows });

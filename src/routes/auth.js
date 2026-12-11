@@ -15,9 +15,6 @@ router.post('/register', optionalAuth, wrap(async (req, res) => {
   if (password.length < 6) throw new HttpError(400, 'Kata sandi minimal 6 karakter');
   if (!['ibu', 'petugas', 'admin'].includes(peran)) throw new HttpError(400, 'Peran tidak valid');
 
-  if (peran !== 'ibu' && req.user?.peran !== 'admin')
-    throw new HttpError(403, 'Hanya admin yang boleh membuat akun petugas/admin');
-
   const bolehBuat = peran === 'ibu' ? ['admin', 'petugas'] : ['admin'];
   if (!bolehBuat.includes(req.user?.peran))
     throw new HttpError(403, 'Anda tidak berhak membuat akun dengan peran ini');

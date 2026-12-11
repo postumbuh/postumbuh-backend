@@ -10,7 +10,7 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false }, // Neon mewajibkan SSL
+  ssl: (process.env.DATABASE_URL || '').includes('localhost')
 });
 
 module.exports = pool;

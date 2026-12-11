@@ -23,7 +23,7 @@ async function ringkasan(idIbu) {
   return { ibu: ibu.rows[0], anak: anak.rows, jadwal_mendatang: jadwal.rows };
 }
 
-// GET /api/ibu/saya -> untuk akun berperan "ibu" (username = NIK)
+
 router.get('/saya', authorize('ibu'), wrap(async (req, res) => {
   if (!req.user.id_ibu) throw new HttpError(404, 'Data ibu tidak ditemukan untuk akun ini');
   res.json({ status: 'success', data: await ringkasan(req.user.id_ibu) });
