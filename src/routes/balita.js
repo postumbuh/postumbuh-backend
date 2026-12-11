@@ -44,6 +44,10 @@ router.get('/:id/riwayat', wrap(async (req, res) => {
     `SELECT l.kode, l.nama_layanan, rl.dosis_ke, rl.tanggal, rl.keterangan
     FROM riwayat_layanan rl JOIN layanan l USING (id_layanan)
     WHERE rl.id_anak = $1 ORDER BY rl.tanggal`, [id]);
+  const imun = await pool.query(
+    `SELECT i.nama_imunisasi, r.dosis_ke, r.tanggal_diberikan
+    FROM riwayat_imunisasi r JOIN imunisasi i USING (id_imunisasi)
+    WHERE r.id_anak = $1 ORDER BY r.tanggal_diberikan`, [id]);
   res.json({ status: 'success', data: { penimbangan: tumbuh.rows, imunisasi: imun.rows, layanan: layanan.rows } });
 }));
 
@@ -67,6 +71,7 @@ router.put('/:id', wrap(async (req, res) => {
        berat_lahir = COALESCE($5, berat_lahir), nik = COALESCE($6, nik), tempat_lahir = COALESCE($7, tempat_lahir), punya_buku_kia = COALESCE($8, punya_buku_kia)
      WHERE id_anak = $9 RETURNING *`,
     [id_ibu ?? null, nama ?? null, jenis_kelamin ?? null, tanggal_lahir ?? null, berat_lahir ?? null, nik ?? null, tempat_lahir ?? null, punya_buku_kia ?? null, toId(req.params.id)]);
+  if (!r.rowCount) throw new HttpError(404, 'Balita tidak ditemukan');
   res.json({ status: 'success', data: r.rows[0] });
 }));
 
