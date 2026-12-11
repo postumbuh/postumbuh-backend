@@ -2,7 +2,7 @@ const router = require('express').Router();
 const pool = require('../db');
 const { HttpError, wrap, wajib, toId } = require('../utils/helpers');
 const { authorize } = require('../middleware/auth');
-const { cekNilaiWajar, cekNilaiWajar, CARA_UKUR } = require('../utils/gizi');
+const { usiaBulan, cekNilaiWajar, CARA_UKUR } = require('../utils/gizi');
 
 router.use(authorize('admin', 'petugas'));
 
