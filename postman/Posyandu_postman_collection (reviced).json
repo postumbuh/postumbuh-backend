@@ -1,0 +1,1653 @@
+{
+  "info": {
+    "name": "Posyandu API (v2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Jalankan berurutan dari folder 01. Token dan ID tersimpan otomatis."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenIbu",
+      "value": ""
+    },
+    {
+      "key": "nikIbu",
+      "value": "3275010404960004"
+    },
+    {
+      "key": "passwordIbu",
+      "value": "rahasia1"
+    },
+    {
+      "key": "idIbu",
+      "value": ""
+    },
+    {
+      "key": "idAnak",
+      "value": ""
+    },
+    {
+      "key": "idJadwal",
+      "value": ""
+    },
+    {
+      "key": "idPeriksa",
+      "value": ""
+    },
+    {
+      "key": "idImunisasi",
+      "value": ""
+    },
+    {
+      "key": "kodeLayanan",
+      "value": ""
+    },
+    {
+      "key": "idRiwayatLayanan",
+      "value": ""
+    },
+    {
+      "key": "idNotifikasi",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Auth",
+      "item": [
+        {
+          "name": "Cek server",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Petugas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bidan.lestari\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('token', j.token);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('token', j.token);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Petugas (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"kader.{{$timestamp}}\",\n  \"password\": \"rahasia1\",\n  \"peran\": \"petugas\",\n  \"nama_petugas\": \"Kader Baru\",\n  \"jabatan\": \"kader\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Ibu",
+      "item": [
+        {
+          "name": "Tambah ibu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nik\": \"{{nikIbu}}\",\n  \"nama\": \"Sari Wulandari\",\n  \"tanggal_lahir\": \"1996-04-04\",\n  \"alamat\": \"Jl. Anggrek 3\",\n  \"no_hp\": \"081311110004\",\n  \"nama_ayah\": \"Andi\",\n  \"nik_ayah\": \"3275010303950009\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idIbu', j.data.id_ibu);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List ibu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu?q=&page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ringkasan ibu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu/{{idIbu}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah ibu",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu/{{idIbu}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alamat\": \"Jl. Anggrek 5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Akun Ibu",
+      "item": [
+        {
+          "name": "Register akun ibu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{nikIbu}}\",\n  \"password\": \"rahasia1\",\n  \"nik\": \"{{nikIbu}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Ibu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{nikIbu}}\",\n  \"password\": \"{{passwordIbu}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('tokenIbu', j.token);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ganti password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/ganti-password",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password_lama\": \"{{passwordIbu}}\",\n  \"password_baru\": \"rahasia2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set('passwordIbu', 'rahasia2');",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tampilan ibu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu/saya",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Balita",
+      "item": [
+        {
+          "name": "Tambah balita",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_ibu\": {{idIbu}},\n  \"nama\": \"Fajar\",\n  \"jenis_kelamin\": \"L\",\n  \"tanggal_lahir\": \"2026-05-01\",\n  \"berat_lahir\": 3.1,\n  \"nik\": \"3275010105260007\",\n  \"tempat_lahir\": \"Bekasi\",\n  \"punya_buku_kia\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idAnak', j.data.id_anak);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List + cari",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita?q=&page=1&limit=10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita/{{idAnak}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita/{{idAnak}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Fajar Pratama\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Jadwal",
+      "item": [
+        {
+          "name": "Tambah jadwal",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kegiatan\": \"Posyandu Desember\",\n  \"tanggal\": \"2026-12-11\",\n  \"jam_mulai\": \"08:00\",\n  \"jam_selesai\": \"11:00\",\n  \"lokasi\": \"Balai RW 05\",\n  \"keterangan\": \"Penimbangan rutin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idJadwal', j.data.id_jadwal);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List per tahun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal?tahun=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mendatang",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal?mendatang=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal/{{idJadwal}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal/{{idJadwal}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lokasi\": \"Balai RW 06\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Penimbangan",
+      "item": [
+        {
+          "name": "Catat penimbangan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/pemeriksaan-anak",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_anak\": {{idAnak}},\n  \"id_jadwal\": {{idJadwal}},\n  \"berat_badan\": 7.8,\n  \"tinggi_badan\": 67,\n  \"lingkar_kepala\": 43,\n  \"lila\": 14\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idPeriksa', j.data.id_periksa);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nilai tidak wajar (harus 400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/pemeriksaan-anak",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_anak\": {{idAnak}},\n  \"id_jadwal\": {{idJadwal}},\n  \"berat_badan\": 90,\n  \"tinggi_badan\": 67\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pemeriksaan-anak?id_jadwal={{idJadwal}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pemeriksaan-anak/{{idPeriksa}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"berat_badan\": 7.9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kehadiran per jadwal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal/{{idJadwal}}/kehadiran"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat balita",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita/{{idAnak}}/riwayat"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Imunisasi",
+      "item": [
+        {
+          "name": "Daftar imunisasi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/imunisasi"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idImunisasi', j.data[0].id_imunisasi);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat imunisasi",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/imunisasi/riwayat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_anak\": {{idAnak}},\n  \"id_imunisasi\": {{idImunisasi}},\n  \"id_jadwal\": {{idJadwal}},\n  \"dosis_ke\": 1,\n  \"tanggal_diberikan\": \"2026-12-11\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Layanan",
+      "item": [
+        {
+          "name": "Daftar layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/layanan"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('kodeLayanan', j.data[0].kode);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catat layanan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/layanan/riwayat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_anak\": {{idAnak}},\n  \"id_jadwal\": {{idJadwal}},\n  \"kode\": \"{{kodeLayanan}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('idRiwayatLayanan', j.data.id_riwayat_layanan);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat layanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/layanan/riwayat?id_anak={{idAnak}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus riwayat layanan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/layanan/riwayat/{{idRiwayatLayanan}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Notifikasi",
+      "item": [
+        {
+          "name": "Kirim ke satu ibu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jenis\": \"info\",\n  \"judul\": \"Halo Ibu\",\n  \"isi\": \"Jangan lupa bawa buku KIA\",\n  \"id_ibu\": {{idIbu}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim ke semua ibu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jenis\": \"jadwal\",\n  \"judul\": \"Jadwal Posyandu\",\n  \"isi\": \"Posyandu dibuka pukul 08.00\",\n  \"id_jadwal\": {{idJadwal}},\n  \"semua_ibu\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kirim pengingat belum ditimbang",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi/pengingat/{{idJadwal}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kotak masuk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi?page=1&limit=10",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.length) pm.collectionVariables.set('idNotifikasi', j.data[0].id_notifikasi);",
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jumlah belum dibaca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi/jumlah-belum-dibaca",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tandai dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi/{{idNotifikasi}}/baca",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Baca semua",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi/baca-semua",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus notifikasi",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifikasi/{{idNotifikasi}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Perangkat",
+      "item": [
+        {
+          "name": "Daftarkan perangkat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/perangkat",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"contoh-token-push\",\n  \"platform\": \"android\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List perangkat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/perangkat",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lepas perangkat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/perangkat",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenIbu}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"contoh-token-push\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Rekap",
+      "item": [
+        {
+          "name": "Per jadwal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/rekap/jadwal/{{idJadwal}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tahunan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/rekap/tahunan?tahun=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SKDN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/rekap/skdn?tahun=2026"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 Bersih-bersih (Login Admin)",
+      "item": [
+        {
+          "name": "Hapus penimbangan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pemeriksaan-anak/{{idPeriksa}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus balita",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/balita/{{idAnak}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus jadwal",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/jadwal/{{idJadwal}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus ibu",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/ibu/{{idIbu}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harap400 = pm.info.requestName.includes('harus 400');",
+                  "pm.test(harap400 ? 'Ditolak dengan 400' : 'Berhasil (2xx)', () => {",
+                  "  if (harap400) pm.response.to.have.status(400);",
+                  "  else pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
