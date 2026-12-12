@@ -67,6 +67,7 @@ INSERT INTO layanan (kode, nama_layanan, jenis, keterangan) VALUES
  ('DIARE',   'Balita menderita diare',     'kasus',   'Format 7 kolom 34 (dicatat sebagai kejadian, bukan penanganan)'),
  ('ORALIT',  'Oralit untuk balita diare',  'layanan', 'Format 7 kolom 35'),
  ('ZINC',    'Zinc untuk balita diare (10 hari)', 'layanan', 'Lintas Diare; tidak ada kolom di Format 7');
+ ('CACING',  'Obat Cacing (Albendazole)',  'layanan', 'Diberikan setiap 6 bulan sekali')
 
 INSERT INTO riwayat_layanan (id_layanan, id_anak, id_jadwal, id_petugas, dosis_ke, tanggal, keterangan) VALUES
  ((SELECT id_layanan FROM layanan WHERE kode='VITA'),   2, 1, 3, 1, '2026-10-15', NULL),
