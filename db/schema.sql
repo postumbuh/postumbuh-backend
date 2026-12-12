@@ -51,26 +51,16 @@ CREATE TABLE jadwal_posyandu (
   CHECK (jam_selesai > jam_mulai)
 );
 
-CREATE TABLE petugas (
-  id_petugas   SERIAL PRIMARY KEY,
-  nama_petugas VARCHAR(100) NOT NULL,
-  jabatan      VARCHAR(10) NOT NULL CHECK (jabatan IN ('admin','kader','bidan','ahli_gizi')),  -- ini lebih ke persiapan aja sih, buat multi-job, aslinya blom butuh wkwkwk
-  no_hp        VARCHAR(15),
-  id_posyandu  INT REFERENCES posyandu(id_posyandu) ON DELETE SET NULL   -- boleh kosong utk saat ini (ini kalo utk lintas posyandu)
+-- Tabel kehadiran lupa banget
+CREATE TABLE IF NOT EXISTS kehadiran (
+  id_kehadiran SERIAL PRIMARY KEY,
+  id_anak      INT NOT NULL REFERENCES anak(id_anak) ON DELETE CASCADE,
+  id_jadwal    INT NOT NULL REFERENCES jadwal_posyandu(id_jadwal) ON DELETE CASCADE,
+  id_petugas   INT REFERENCES petugas(id_petugas),
+  dicatat_pada TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (id_anak, id_jadwal)
 );
-
-CREATE TABLE akun (
-  id_akun       SERIAL PRIMARY KEY,
-  id_petugas    INT UNIQUE REFERENCES petugas(id_petugas) ON DELETE CASCADE,
-  id_ibu        INT UNIQUE REFERENCES ibu(id_ibu) ON DELETE CASCADE, -- akun ibu terhubung ke data ibu
-  username      VARCHAR(50) NOT NULL UNIQUE,
-  password_hash VARCHAR(100) NOT NULL,
-  peran         VARCHAR(10) NOT NULL CHECK (peran IN ('admin','petugas','ibu')),
-  wajib_ganti_password BOOLEAN NOT NULL DEFAULT FALSE,
-  
-  CHECK ( (peran = 'ibu' AND id_ibu IS NOT NULL AND id_petugas IS NULL)
-       OR (peran <> 'ibu' AND id_ibu IS NULL) )
-);
+CREATE INDEX IF NOT EXISTS idx_kehadiran_jadwal ON kehadiran (id_jadwal);
 
 -- =====================================================================
 -- STANDAR_WHO: tabel acuan untuk menghitung z-score (diisi dari WHO dan Permenkes 2/2020)
