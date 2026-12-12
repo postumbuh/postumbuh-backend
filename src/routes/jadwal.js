@@ -24,7 +24,7 @@ router.get('/:id/kehadiran', authorize('admin', 'petugas'), wrap(async (req, res
   const j = await pool.query('SELECT tanggal, id_posyandu FROM jadwal_posyandu WHERE id_jadwal = $1', [id]);
   if (!j.rowCount) throw new HttpError(404, 'Jadwal tidak ditemukan');
   const r = await pool.query(
-    `SELECT a.id_anak, a.nama, i.nama AS nama_ibu,
+    `SELECT a.id_anak, a.nama, a.tanggal_lahir, a.jenis_kelamin, i.nama AS nama_ibu,
             (k.id_kehadiran IS NOT NULL OR pa.id_periksa IS NOT NULL) AS hadir,
             (pa.id_periksa IS NOT NULL) AS diperiksa, pa.id_periksa,
             pa.umur_bulan, pa.berat_badan, pa.tinggi_badan, pa.status_gizi,

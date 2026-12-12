@@ -18,6 +18,8 @@ app.use('/api/ibu', authenticate, require('./routes/ibu'));
 app.use('/api/layanan', authenticate, require('./routes/layanan'));
 app.use('/api/notifikasi', authenticate, require('./routes/notifikasi'));
 app.use('/api/perangkat', authenticate, require('./routes/perangkat'));
+app.use('/api/kehadiran', authenticate, require('./routes/kehadiran'));
+app.use('/api/standar-who', authenticate, require('./routes/standarWho'));
 
 app.use((req, res) => res.status(404).json({ status: 'error', message: 'Endpoint tidak ditemukan' }));
 app.use(errorHandler);
