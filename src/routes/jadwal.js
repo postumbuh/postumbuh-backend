@@ -24,16 +24,20 @@ router.get('/:id/kehadiran', authorize('admin', 'petugas'), wrap(async (req, res
   const j = await pool.query('SELECT tanggal, id_posyandu FROM jadwal_posyandu WHERE id_jadwal = $1', [id]);
   if (!j.rowCount) throw new HttpError(404, 'Jadwal tidak ditemukan');
   const r = await pool.query(
-    `SELECT a.id_anak, a.nama, i.nama AS nama_ibu, (pa.id_periksa IS NOT NULL) AS hadir,
+    `SELECT a.id_anak, a.nama, i.nama AS nama_ibu,
+            (k.id_kehadiran IS NOT NULL OR pa.id_periksa IS NOT NULL) AS hadir,
+            (pa.id_periksa IS NOT NULL) AS diperiksa, pa.id_periksa,
             pa.umur_bulan, pa.berat_badan, pa.tinggi_badan, pa.status_gizi,
             pa.z_bbu, pa.z_tbu, pa.z_bbtb, pa.naik_bb
     FROM anak a JOIN ibu i USING (id_ibu)
+    LEFT JOIN kehadiran k ON k.id_anak = a.id_anak AND k.id_jadwal = $1
     LEFT JOIN pemeriksaan_anak pa ON pa.id_anak = a.id_anak AND pa.id_jadwal = $1
     WHERE i.id_posyandu = $3
       AND a.tanggal_lahir <= $2::date AND a.tanggal_lahir > $2::date - INTERVAL '60 months'
     ORDER BY a.nama`, [id, j.rows[0].tanggal, j.rows[0].id_posyandu]);
   const hadir = r.rows.filter((x) => x.hadir).length;
-  res.json({ status: 'success', ringkasan: { total: r.rowCount, hadir, tidak_hadir: r.rowCount - hadir }, data: r.rows });
+  const diperiksa = r.rows.filter((x) => x.diperiksa).length;
+  res.json({ status: 'success', ringkasan: { total: r.rowCount, hadir, diperiksa, tidak_hadir: r.rowCount - hadir }, data: r.rows });
 }));
 
 router.post('/', authorize('admin', 'petugas'), wrap(async (req, res) => {

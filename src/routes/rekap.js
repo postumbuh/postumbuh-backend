@@ -22,7 +22,12 @@ router.get('/jadwal/:id', wrap(async (req, res) => {
   const layanan = await pool.query(
   `SELECT l.kode, COUNT(*)::int AS jumlah FROM riwayat_layanan rl
    JOIN layanan l USING (id_layanan) WHERE rl.id_jadwal = $1 GROUP BY l.kode`, [id]);
-  const hadir = await pool.query('SELECT COUNT(*)::int AS n FROM pemeriksaan_anak WHERE id_jadwal = $1', [id]);
+  // hadir = ditandai hadir ATAU sudah ditimbang; diperiksa (dasar "D" SKDN) = sudah ada hasil ukur
+  const hadir = await pool.query(
+    `SELECT COUNT(*)::int AS n FROM (
+       SELECT id_anak FROM kehadiran WHERE id_jadwal = $1
+       UNION SELECT id_anak FROM pemeriksaan_anak WHERE id_jadwal = $1) h`, [id]);
+  const diperiksa = await pool.query('SELECT COUNT(*)::int AS n FROM pemeriksaan_anak WHERE id_jadwal = $1', [id]);
   const gizi = await pool.query(
     `SELECT status_gizi, COUNT(*)::int AS jumlah FROM pemeriksaan_anak
      WHERE id_jadwal = $1 GROUP BY status_gizi`, [id]);
@@ -36,7 +41,7 @@ router.get('/jadwal/:id', wrap(async (req, res) => {
     status: 'success',
     data: {
       jadwal: j.rows[0],
-      balita_sasaran: s, balita_hadir: h, balita_tidak_hadir: Math.max(s - h, 0),
+      balita_sasaran: s, balita_hadir: h, balita_diperiksa: diperiksa.rows[0].n, balita_tidak_hadir: Math.max(s - h, 0),
       persentase_kehadiran: s ? Math.round((h / s) * 1000) / 10 : 0,
       distribusi_status_gizi: distribusi,
       stunting: stunting.rows[0].n,
