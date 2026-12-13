@@ -1,3 +1,16 @@
 node_modules
 .env
 .neon
+# env lokal lain (contoh tetap ikut)
+.env.*
+!.env.example
+# skrip ekstensi editor (bukan bagian projek)
+.github/modernize/
+# log, hasil tes, editor, file sistem
+*.log
+npm-debug.log*
+coverage
+.vscode
+.idea
+Thumbs.db
+.DS_Store

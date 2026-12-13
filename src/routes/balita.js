@@ -3,7 +3,14 @@ const pool = require('../db');
 const { HttpError, wrap, wajib, toId, paging } = require('../utils/helpers');
 const { authorize } = require('../middleware/auth');
 
-router.use(authorize('admin', 'petugas'));
+// Ibu boleh GET /:id/riwayat untuk anaknya sendiri (grafik KMS); sisanya khusus admin/petugas
+router.use(wrap(async (req, res, next) => {
+  const m = req.method === 'GET' && req.path.match(/^\/(\d+)\/riwayat$/);
+  if (req.user?.peran !== 'ibu' || !m) return authorize('admin', 'petugas')(req, res, next);
+  const a = await pool.query('SELECT 1 FROM anak WHERE id_anak = $1 AND id_ibu = $2', [m[1], req.user.id_ibu]);
+  if (!a.rowCount) throw new HttpError(403, 'Akses ditolak untuk anak ini');
+  next();
+}));
 
 const USIA = `(EXTRACT(YEAR FROM age(a.tanggal_lahir))*12 + EXTRACT(MONTH FROM age(a.tanggal_lahir)))::int`;
 
