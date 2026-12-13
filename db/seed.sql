@@ -84,3 +84,5 @@ INSERT INTO notifikasi (id_akun, id_pengirim, id_jadwal, jenis, judul, isi, diba
 
 INSERT INTO perangkat_akun (id_akun, token, platform) VALUES
  (5, 'dummy-push-token-ibu-ani-android', 'android');
+
+INSERT INTO kehadiran (id_anak, id_jadwal, id_petugas) SELECT id_anak, id_jadwal, id_petugas FROM pemeriksaan_anak;

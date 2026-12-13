@@ -71,7 +71,7 @@ CREATE INDEX IF NOT EXISTS idx_kehadiran_jadwal ON kehadiran (id_jadwal);
 
 CREATE TABLE standar_who (
   id_standar    SERIAL PRIMARY KEY,
-  indeks        VARCHAR(4) NOT NULL CHECK (indeks IN ('BBU','PBU','TBU','BBPB','BBTB')),
+  indeks        VARCHAR(4) NOT NULL CHECK (indeks IN ('BBU','PBU','TBU','BBPB','BBTB','LKU')),
   jenis_kelamin CHAR(1)    NOT NULL CHECK (jenis_kelamin IN ('L','P')),
   acuan         NUMERIC(5,1) NOT NULL,
   sd_min3       NUMERIC(6,2) NOT NULL,
