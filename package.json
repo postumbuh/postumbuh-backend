@@ -9,6 +9,8 @@
     "db:init": "node src/utils/initdb.js"
   },
   "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

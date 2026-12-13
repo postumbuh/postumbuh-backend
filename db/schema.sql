@@ -38,6 +38,23 @@ CREATE TABLE anak (
   tanggal_lahir DATE NOT NULL,
   berat_lahir   NUMERIC(4,2)
 );
+CREATE TABLE petugas (
+  id_petugas   SERIAL PRIMARY KEY,
+  nama_petugas VARCHAR(100) NOT NULL,
+  jabatan      VARCHAR(50)  NOT NULL,
+  no_hp        VARCHAR(15),
+  id_posyandu  INT REFERENCES posyandu(id_posyandu)
+);
+
+CREATE TABLE akun (
+  id_akun              SERIAL PRIMARY KEY,
+  id_petugas           INT REFERENCES petugas(id_petugas) ON DELETE CASCADE,
+  id_ibu               INT REFERENCES ibu(id_ibu) ON DELETE CASCADE,
+  username             VARCHAR(50) NOT NULL UNIQUE,
+  password_hash        TEXT NOT NULL,
+  peran                VARCHAR(10) NOT NULL CHECK (peran IN ('admin','petugas','ibu')),
+  wajib_ganti_password BOOLEAN NOT NULL DEFAULT FALSE
+);
 
 CREATE TABLE jadwal_posyandu (
   id_jadwal     SERIAL PRIMARY KEY,
