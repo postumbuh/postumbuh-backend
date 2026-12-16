@@ -1,9 +1,20 @@
 const router = require('express').Router();
+const { rateLimit } = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const { HttpError, wrap, wajib } = require('../utils/helpers');
 const { authenticate, optionalAuth } = require('../middleware/auth');
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.'
+  }
+});
 // di wawancara kemarin, kader sempat bilang yang isi sistem tidak selalu kader, tapi bisa petugas posyandu
 const JABATAN = ['admin', 'kader', 'bidan', 'ahli_gizi'];
 
@@ -55,7 +66,7 @@ router.post('/register', optionalAuth, wrap(async (req, res) => {
 }));
 
 // POST /api/auth/login
-router.post('/login', wrap(async (req, res) => {
+router.post('/login', loginLimiter, wrap(async (req, res) => {
   wajib(req.body, ['username', 'password']);
   const { username, password } = req.body;
   const r = await pool.query(

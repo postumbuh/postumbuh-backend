@@ -1,13 +1,20 @@
+
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const errorHandler = require('./middleware/error');
 const { authenticate } = require('./middleware/auth');
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+
+app.use(helmet());
+app.use(cors({
+  origin: 'http://localhost:5173'
+}));
+app.use(express.json({ limit: '100kb' }));
 
 app.get('/', (req, res) => res.json({ status: 'ok', service: 'Posyandu API' }));
+
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/balita', authenticate, require('./routes/balita'));
 app.use('/api/jadwal', authenticate, require('./routes/jadwal'));
