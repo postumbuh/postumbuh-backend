@@ -77,4 +77,85 @@ router.get('/skdn', wrap(async (req, res) => {
   res.json({ status: 'success', tahun, data: r.rows });
 }));
 
+// GET /api/rekap/format7?tahun=2026 -> angka per bulan untuk Format 7
+router.get('/format7', wrap(async (req, res) => {
+  const tahun = Number(req.query.tahun) || new Date().getFullYear();
+  const pos = req.query.id_posyandu ? toId(req.query.id_posyandu, 'id_posyandu') : 1;
+  const q = async (sql) => (await pool.query(sql, [tahun, pos])).rows;
+
+  const info = await pool.query(
+    'SELECT nama, desa, kecamatan, kabupaten FROM posyandu WHERE id_posyandu = $1',
+    [pos]
+  );
+
+  const skdn = await q(`SELECT EXTRACT(MONTH FROM bulan)::int AS b, s::int, k::int, d::int, n::int
+    FROM v_skdn_bulanan WHERE EXTRACT(YEAR FROM bulan) = $1 AND id_posyandu = $2`);
+
+  const bgm = await q(`SELECT EXTRACT(MONTH FROM j.tanggal)::int AS b, COUNT(DISTINCT pa.id_anak)::int AS n
+    FROM pemeriksaan_anak pa JOIN jadwal_posyandu j ON j.id_jadwal = pa.id_jadwal
+    WHERE EXTRACT(YEAR FROM j.tanggal) = $1 AND j.id_posyandu = $2 AND pa.z_bbu < -3 GROUP BY 1`);
+
+  const baru = await q(`SELECT EXTRACT(MONTH FROM f.tgl)::int AS b, COUNT(*)::int AS n FROM (
+      SELECT pa.id_anak, MIN(j.tanggal) AS tgl FROM pemeriksaan_anak pa
+      JOIN jadwal_posyandu j ON j.id_jadwal = pa.id_jadwal WHERE j.id_posyandu = $2 GROUP BY pa.id_anak) f
+    WHERE EXTRACT(YEAR FROM f.tgl) = $1 GROUP BY 1`);
+
+  const lay = await q(`SELECT EXTRACT(MONTH FROM rl.tanggal)::int AS b, l.kode, rl.dosis_ke AS dosis, COUNT(DISTINCT rl.id_anak)::int AS n
+    FROM riwayat_layanan rl JOIN layanan l ON l.id_layanan = rl.id_layanan
+    JOIN anak a ON a.id_anak = rl.id_anak JOIN ibu i ON i.id_ibu = a.id_ibu
+    WHERE EXTRACT(YEAR FROM rl.tanggal) = $1 AND i.id_posyandu = $2 GROUP BY 1, 2, 3`);
+
+  const imun = await q(`SELECT EXTRACT(MONTH FROM r.tanggal_diberikan)::int AS b, m.nama_imunisasi AS nama, r.dosis_ke AS dosis, COUNT(*)::int AS n
+    FROM riwayat_imunisasi r JOIN imunisasi m ON m.id_imunisasi = r.id_imunisasi
+    JOIN anak a ON a.id_anak = r.id_anak JOIN ibu i ON i.id_ibu = a.id_ibu
+    WHERE EXTRACT(YEAR FROM r.tanggal_diberikan) = $1 AND i.id_posyandu = $2 GROUP BY 1, 2, 3`);
+
+  const KEYS = ['s', 'k', 'd', 'n', 'bgm', 'vita', 'kms_baru', 'fe1', 'fe2', 'pmt', 'bcg', 'dpt1', 'dpt2', 'dpt3',
+    'polio1', 'polio2', 'polio3', 'polio4', 'campak', 'hep1', 'hep2', 'hep3', 'diare', 'oralit'];
+
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    bulan: i + 1,
+    ada: false,
+    ...Object.fromEntries(KEYS.map((k) => [k, 0]))
+  }));
+
+  const add = (b, k, v) => {
+    if (rows[b - 1] && k) rows[b - 1][k] += v;
+  };
+
+  skdn.forEach((r) => Object.assign(rows[r.b - 1], {
+    ada: true, s: r.s, k: r.k, d: r.d, n: r.n
+  }));
+
+  bgm.forEach((r) => add(r.b, 'bgm', r.n));
+  baru.forEach((r) => add(r.b, 'kms_baru', r.n));
+
+  const LAY = {
+    VITA: () => 'vita',
+    PMT: () => 'pmt',
+    DIARE: () => 'diare',
+    ORALIT: () => 'oralit',
+    FE_ANAK: (d) => (d === 1 ? 'fe1' : d === 2 ? 'fe2' : null)
+  };
+
+  lay.forEach((r) => add(r.b, LAY[r.kode]?.(r.dosis), r.n));
+
+  imun.forEach((r) => {
+    if (r.nama === 'BCG') add(r.b, 'bcg', r.n);
+    else if (r.nama === 'Campak-Rubella' && r.dosis === 1) add(r.b, 'campak', r.n);
+    else if (r.nama === 'Polio tetes (OPV)' && r.dosis <= 4) add(r.b, 'polio' + r.dosis, r.n);
+    else if (r.nama === 'DPT-HB-Hib' && r.dosis <= 3) {
+      add(r.b, 'dpt' + r.dosis, r.n);
+      add(r.b, 'hep' + r.dosis, r.n);
+    }
+  });
+
+  res.json({
+    status: 'success',
+    tahun,
+    posyandu: info.rows[0] || null,
+    data: rows
+  });
+}));
+
 module.exports = router;
